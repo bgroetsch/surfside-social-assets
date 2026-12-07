@@ -87,7 +87,8 @@ def validate(spec):
     c = spec.get("card") or {}
     if not c.get("photos"):
         fail("card.photos is empty; the first photo is the hero.")
-    urls = list(c.get("photos", [])) + [a.get("headshot") for a in c.get("agents", []) if a.get("headshot")]
+    urls = (list(c.get("photos", [])) + [a.get("headshot") for a in c.get("agents", []) if a.get("headshot")]
+            + [o.get("photo") for o in c.get("options", []) if o.get("photo")])
     for u in urls:
         host = urlparse(u).hostname or ""
         if not u.startswith("https://") or host not in ALLOWED_IMAGE_HOSTS:

@@ -19,6 +19,10 @@ Open an issue in this repo titled `[render] <short description>` whose body is o
 
 `template: "h1"`, `card.kind: "holiday"`, `path: holiday-cards/<post date>/<slug>-h1.jpg`. Full-bleed photo with a short centered greeting at the top and the standard office footer; no agent, price or stats. Fields: `photos` (one image; Runway-generated images from dnznrvs05pmza.cloudfront.net are allowed), `kicker` (optional small line above), `headline` (a few words, e.g. `Happy Thanksgiving`), `tagline` (optional italic line below), `hero_pos` (optional). Never put a landmark name or a fact on the card that isn't true of the photo. Template code: render/holiday.py.
 
+## Listings offered two ways (f5 options)
+
+When one property is listed two ways with two prices (two MLS numbers at the same address, e.g. 154 98th Street, Stone Harbor: as-is cottage MLS 261110 and new construction MLS 260434), use `template: "f5"` and add `card.options` with exactly two entries. f5 then shows the two photos side by side, each with its own label, price and facts, instead of one hero photo and one price (rule set by Brian 2026-12-07: each price goes with a photo of the matching offering). Each entry: `label` (e.g. `As-is cottage`, `New construction`), `price` (from that MLS entry's price field), `facts` (short line from that MLS entry, e.g. `3 bed, 2 bath, 1,248 sq ft`), `photo` (that MLS entry's primary photo), optional `photo_pos` (CSS background-position) and optional `photo_note` (a solid band across the top of the photo, e.g. `Photo of similar home` when the listing photo is a representative home rather than the actual property; use it whenever the MLS photo says so). Keep `photos[0]` set to the first option's photo. `price`, `price_label` and the inset photos are not shown in this mode; put a short disclaimer such as `Plans and renderings are conceptual` in `price_note`, and use `stats` for facts that apply to both (lot size, ways to buy). Use f5 for these cards regardless of the usual rotation, with a scheme that differs from the neighboring posts.
+
 ## card fields
 
 All text is plain text (no HTML). Missing optional fields are simply left off the card. Never put a fact on a card that isn't in the source data.
@@ -29,6 +33,7 @@ All text is plain text (no HTML). Missing optional fields are simply left off th
 | `photos` | 1 to 4 image URLs. `photos[0]` is the hero (the primary exterior). `photos[1..3]` are insets, one per room. Hosts allowed: d36xftgacqn2p.cloudfront.net (MLS), d2td4dobkk213c.cloudfront.net (headshots), realtimerental.com (rental photos), bgroetsch.github.io. |
 | `photo_labels` | Optional labels, same order as `photos` (e.g. `["", "Kitchen", "Living room"]`). Only label a room you have confirmed from the photo or the source data. |
 | `hero_pos` | Optional CSS background-position for the hero, e.g. `"center 60%"`. |
+| `options` | f5 only: two offerings of one property, see "Listings offered two ways" above. |
 | `badge` | Short headline tag: `JUST LISTED`, `PRICE IMPROVED`, `NEW PRICE!`, `2 FALL WEEKS OPEN`, `FEATURED RENTAL`. f1 and f4 show it very large, so keep it to about 3 words there. |
 | `kicker` | Small location line, e.g. `NORTH CAPE MAY · BAYSIDE`. |
 | `headline` | Street address for listings; property name or address for rentals. |
@@ -54,5 +59,5 @@ Every card automatically carries the REMAX Surfside lighthouse logo, office addr
 
 ## Choosing a format and scheme
 
-- Land and commercial: f7. Anything with fewer than 3 usable photos: f7 or f3.
+- Land and commercial: f7. Anything with fewer than 3 usable photos: f7 or f3. A property listed two ways: f5 with `options`.
 - Otherwise rotate f1 to f6 and the four schemes so the page doesn't repeat a look. Before picking, read the card file names on this week's Buffer posts for the REMAX SURFSIDE Facebook channel (both listings and rentals) and avoid any format or scheme used by the post immediately before or after on the calendar. Never repeat an exact format + scheme pair used in the last 3 weeks of that stream's posting history.

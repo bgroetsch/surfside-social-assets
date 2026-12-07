@@ -338,7 +338,25 @@ def f5(c):
     stats = (c.get("stats") or [])[:3]
     st = "".join(f'<div style="padding:16px 30px 14px {0 if i == 0 else 30}px;{"border-left:1px solid var(--ink);" if i else ""}"><div style="font:400 48px/1 DMSerif;white-space:nowrap">{e(a)}</div><div style="font:700 15px/1.4 Montserrat;letter-spacing:3px;margin-top:4px;white-space:nowrap">{e(b)}</div></div>' for i, (a, b) in enumerate(stats))
     insets = [photo(c, i) for i in (1, 2) if photo(c, i)]
+    # Two offerings of one property (e.g. as-is cottage vs new construction): side-by-side
+    # photo tiles, each carrying its own label, price and facts (Brian, 2026-12-07).
+    opts = [o for o in (c.get("options") or []) if o.get("photo")][:2]
+    if len(opts) < 2:
+        opts = []
+    if opts:
+        insets = []
     ins = "".join(f'<div class="ph" style="{bg(u)}"></div>' for u in insets)
+    hero_h, low_top = (600, 730) if opts else (470, 606)
+    if opts:
+        tiles = "".join(f'''<div class="ph" style="position:relative;{bg(o["photo"], o.get("photo_pos", "center 55%"))}">
+      {f'<div class="fit" style="position:absolute;left:0;right:0;top:0;height:64px;background:#0B0B0F;color:#fff;font:700 18px/64px Montserrat;letter-spacing:4px;padding:0 22px;max-width:100%">{e(o["photo_note"]).upper()}</div>' if o.get("photo_note") else ''}
+      <div style="position:absolute;left:0;right:0;bottom:0;background:rgba(11,11,15,.84);padding:14px 22px 16px;color:#fff">
+        <div class="fit" style="font:700 16px/1.2 Montserrat;letter-spacing:4px;color:#f3dcc0;max-width:100%">{e(o.get("label", "")).upper()}</div>
+        <div class="fit" style="font:400 54px/1.05 DMSerif;max-width:100%">{e(o.get("price", ""))}</div>
+        {f'<div class="fit" style="font:600 18px/1.35 Montserrat;max-width:100%">{e(o["facts"])}</div>' if o.get("facts") else ''}</div></div>''' for o in opts)
+        hero = f'<div style="position:absolute;left:62px;right:62px;top:104px;height:{hero_h}px;display:grid;grid-template-columns:1fr 1fr;gap:16px">{tiles}</div>'
+    else:
+        hero = f'<div class="ph" style="position:absolute;left:62px;right:62px;top:104px;height:{hero_h}px;{bg(photo(c, 0), c.get("hero_pos", "center 62%"))}"></div>'
     if is_rental(c):
         b = booking(c)
         contact = f'''<div style="font:700 17px/1.2 Montserrat;letter-spacing:5px;color:var(--red);flex:none">{e(b["label"])}</div>
@@ -356,15 +374,15 @@ def f5(c):
   <div style="position:absolute;left:62px;right:62px;top:62px;display:flex;justify-content:space-between;align-items:center;gap:20px">
     <div class="fit" style="font:700 19px/1 Montserrat;letter-spacing:6px;max-width:470px">{e(c.get('kicker', '')).upper()}</div>
     <div class="fit" style="font:700 19px/1 Montserrat;letter-spacing:4px;color:var(--red);max-width:470px">{e(c.get('badge', '')).upper()}</div></div>
-  <div class="ph" style="position:absolute;left:62px;right:62px;top:104px;height:470px;{bg(photo(c, 0), c.get('hero_pos', 'center 62%'))}"></div>
-  <div style="position:absolute;left:62px;right:62px;top:606px;display:grid;grid-template-columns:{'1fr 330px' if insets else '1fr'};gap:30px">
+  {hero}
+  <div style="position:absolute;left:62px;right:62px;top:{low_top}px;display:grid;grid-template-columns:{'1fr 330px' if insets else '1fr'};gap:30px">
     <div style="min-width:0">
       <div style="width:80px;height:5px;background:var(--red)"></div>
       <div class="fit" style="font:400 68px/1.05 DMSerif;margin-top:16px;max-width:{580 if insets else 940}px">{e(c.get('headline', ''))}</div>
       <div class="fit" style="font:400 italic 30px/1.2 DMSerif;color:#3b3f48;margin-top:8px;max-width:{580 if insets else 940}px">{e(c.get('tagline', ''))}</div>
       <div style="display:grid;grid-template-columns:repeat({max(1, len(stats))},auto);justify-content:start;margin-top:28px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)">{st}</div>
       <div style="margin-top:22px;display:flex;align-items:center;gap:20px">
-        {f'<div style="font:400 66px/1 DMSerif;color:var(--blue);white-space:nowrap">{e(c["price"])}</div>' if c.get('price') else ''}
+        {f'<div style="font:400 66px/1 DMSerif;color:var(--blue);white-space:nowrap">{e(c["price"])}</div>' if c.get('price') and not opts else ''}
         <div class="fit2" style="font:600 20px/1.3 Montserrat;color:#5a5f6b;max-height:80px">{ml(c.get('price_note', ''))}</div></div>
     </div>
     {f'<div style="display:grid;grid-template-rows:240px 240px;gap:16px;padding-top:6px">{ins}</div>' if insets else ''}
